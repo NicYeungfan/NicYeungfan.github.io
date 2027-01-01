@@ -537,18 +537,22 @@
 <p class="muted" style="margin-bottom:16px;"><em>* indicates corresponding author</em></p>
 <div id="publist"></div>
 <noscript>Please enable JavaScript to view the publication list.</noscript>
+<div id="publist"></div>
+
 <script>
-  // === Full publication list (edit/add here) ===
+  // === Full publication list ===
   const PUBS = [
-        {
-            year: 2026,
-            title: "Ultrasound-aided hybrid learning model for non-invasive state-of-health estimation in lithium-ion batteries based on physics-fusion convolutional and long short-term memory network",
-            venue: "Journal of Energy Storage"
-        },
+    {
+      year: 2026,
+      title: "Ultrasound-aided hybrid learning model for non-invasive state-of-health estimation in lithium-ion batteries based on physics-fusion convolutional and long short-term memory network",
+      venue: "Journal of Energy Storage",
+      pdf: "/PatternU08with.pdf"
+    },
     {
       year: 2025,
       title: "Real-time state-of-charge estimation for rechargeable batteries based on in-situ ultrasound-based battery health monitoring and extended Kalman filtering model",
       venue: "Applied Energy",
+      pdf: "/AP_0911.pdf",
       doi: "https://doi.org/10.1016/j.apenergy.2024.125161"
     },
     {
@@ -558,11 +562,31 @@
       url: "https://www.sciencedirect.com/science/article/abs/pii/S2213138825003522"
     },
     {
+      year: 2025,
+      title: "A new row-column-addressed transducer for 3D ultrasound imaging",
+      venue: ""
+    },
+    {
+      year: 2025,
+      title: "High-frequency transparent ultrasound transducer array for photoacoustic imaging application",
+      venue: ""
+    },
+    {
+      year: 2025,
+      title: "Transparent ultrasound transducer based on PZN-PT single crystal for ultrasound/photoacoustic imaging",
+      venue: ""
+    },
+    {
+      year: 2025,
+      title: "Transparent Ultrasound Transducers: From Materials to Applications",
+      venue: "",
+      doi: "https://doi.org/10.34133/adi.0083"
+    },
+    {
       year: 2024,
       title: "Novel Joint Algorithm for State-of-Charge Estimation of Rechargeable Batteries Based on the Back Propagation Neural Network Combining Ultrasonic Inspection Method",
       venue: "Journal of Energy Storage",
-      doi: "https://doi.org/10.1016/j.est.2024.113391",
-      url: "https://plu.mx/plum/a/?doi=10.1016%2Fj.est.2024.113391&theme=plum-sciencedirect-theme&hideUsage=true"
+      doi: "https://doi.org/10.1016/j.est.2024.113391"
     },
     {
       year: 2024,
@@ -581,93 +605,149 @@
       title: "Development and Assessment of Artificial Intelligence-Empowered Gait Monitoring System Using Single Inertial Sensor",
       venue: "Sensors",
       doi: "https://doi.org/10.3390/s24185998"
+    },
+    {
+      year: 2024,
+      title: "Enhancing Ultrasound Imaging through Convolutional Neural Networks: A Health Informatics Approach",
+      venue: "",
+      url: "https://scholar.google.com/scholar?cluster=3082171980265261467&hl=en&oi=scholarr"
+    },
+    {
+      year: 2024,
+      title: "Extended Kalman Filter Algorithm for Accurate State-of-Charge Estimation in Lithium Batteries",
+      venue: ""
     }
-    // --- Add more objects here in the same format ---
+
+    // Add more publications here using the same format.
   ];
 
-  // === Render grouped by year ===
   const root = document.getElementById("publist");
-  // Sort newest first
-  PUBS.sort((a,b) => (b.year - a.year) || (a.title.localeCompare(b.title)));
 
-  // Group by year
-  const groups = PUBS.reduce((acc, p) => {
-    acc[p.year] = acc[p.year] || [];
-    acc[p.year].push(p);
-    return acc;
-  }, {});
+  if (root) {
+    // Sort by year, newest first; sort titles alphabetically within each year.
+    PUBS.sort((a, b) =>
+      (b.year - a.year) || a.title.localeCompare(b.title)
+    );
 
-  Object.keys(groups).sort((a,b)=> b - a).forEach(year => {
-    const block = document.createElement("div");
-    block.className = "year-block";
-    block.innerHTML = `<h3>${year}</h3>`;
-    groups[year].forEach(p => {
-      const item = document.createElement("div");
-      item.className = "publication-item";
-      const links = [];
-      if (p.doi) links.push(`<a href="${p.doi}" target="_blank" rel="noopener">DOI</a>`);
-      if (p.url && !p.doi) links.push(`<a href="${p.url}" target="_blank" rel="noopener">Link</a>`);
-      item.innerHTML = `
-        <div class="publication-title">${p.title}</div>
-        <div class="publication-journal">${p.venue}${p.note ? ", " + p.note : ""}</div>
-        ${links.length ? `<div class="publication-links">${links.join(" ")}</div>` : ""}
-      `;
-      block.appendChild(item);
-    });
-    root.appendChild(block);
-  });
-  </script>
+    // Group publications by year.
+    const groups = PUBS.reduce((acc, publication) => {
+      acc[publication.year] = acc[publication.year] || [];
+      acc[publication.year].push(publication);
+      return acc;
+    }, {});
+
+    Object.keys(groups)
+      .sort((a, b) => Number(b) - Number(a))
+      .forEach(year => {
+        const block = document.createElement("div");
+        block.className = "year-block";
+
+        const heading = document.createElement("h3");
+        heading.textContent = year;
+        block.appendChild(heading);
+
+        groups[year].forEach(publication => {
+          const item = document.createElement("div");
+          item.className = "publication-item";
+
+          const title = document.createElement("div");
+          title.className = "publication-title";
+
+          // For the two uploaded papers, clicking the title opens the PDF.
+          if (publication.pdf) {
+            const titleLink = document.createElement("a");
+            titleLink.href = publication.pdf;
+            titleLink.target = "_blank";
+            titleLink.rel = "noopener noreferrer";
+            titleLink.textContent = publication.title;
+            title.appendChild(titleLink);
+          } else {
+            title.textContent = publication.title;
+          }
+
+          item.appendChild(title);
+
+          if (publication.venue) {
+            const journal = document.createElement("div");
+            journal.className = "publication-journal";
+            journal.textContent = publication.venue;
+            item.appendChild(journal);
+          }
+
+          const links = [];
+
+          if (publication.pdf) {
+            links.push(
+              `<a href="${publication.pdf}" target="_blank" rel="noopener noreferrer">PDF</a>`
+            );
+          }
+
+          if (publication.doi) {
+            links.push(
+              `<a href="${publication.doi}" target="_blank" rel="noopener noreferrer">DOI</a>`
+            );
+          }
+
+          if (publication.url) {
+            links.push(
+              `<a href="${publication.url}" target="_blank" rel="noopener noreferrer">Link</a>`
+            );
+          }
+
+          if (links.length > 0) {
+            const linkContainer = document.createElement("div");
+            linkContainer.className = "publication-links";
+            linkContainer.innerHTML = links.join(" ");
+            item.appendChild(linkContainer);
+          }
+
+          block.appendChild(item);
+        });
+
+        root.appendChild(block);
+      });
+  }
+</script>
+
 <style>
-    .year-block h3 { color:#34495e; font-size:1.4rem; margin: 18px 0 8px 0; font-weight:600; }
-    .muted { color:#555; }
-  </style>
-          <div class="publication-item">
-<div class="publication-title">A new row-column-addressed transducer for 3D ultrasound imaging</div>
-<div class="publication-journal">2025</div>
-<div class="publication-links">
-</div>
-</div> <div class="publication-item">
-<div class="publication-title">High-frequency transparent ultrasound transducer array for photoacoustic imaging application</div>
-<div class="publication-journal">2025</div>
-<div class="publication-links">
-</div>
-</div> <div class="publication-item">
-<div class="publication-title">Real-time state-of-charge estimation for rechargeable batteries based on in-situ ultrasound-based battery health monitoring and extended Kalman filtering model</div>
-<div class="publication-journal">2025</div>
-<div class="publication-links">
-</div>
-</div> <div class="publication-item">
-<div class="publication-title">Recent advances in ultrasound-based battery diagnostics: A reinforcement learning perspective</div>
-<div class="publication-journal">2025</div>
-<div class="publication-links">
-</div>
-</div> <div class="publication-item">
-<div class="publication-title">Transparent ultrasound transducer based on PZN-PT single crystal for ultrasound/photoacousitc image</div>
-<div class="publication-journal">2025</div>
-<div class="publication-links">
-</div>
-</div> <div class="publication-item">
-<div class="publication-title">Transparent Ultrasound Transducers: From Materials to Applications</div>
-<div class="publication-journal">2025</div>
-<div class="publication-links">
-<a href="https://doi.org/10.34133/adi.0083">Read Paper</a>
-</div>
-</div> <div class="publication-item">
-<div class="publication-title">Development and assessment of artificial intelligence-empowered gait monitoring system using single inertial sensor</div>
-<div class="publication-journal">2024</div>
-<div class="publication-links">
-</div>
-</div> <div class="publication-item">
-<div class="publication-title">Enhancing Ultrasound Imaging through Convolutional Neural Networks: A Health Informatics Approach</div>
-<div class="publication-journal">2024</div>
-<div class="publication-links">
-<a href="https://scholar.google.com/scholar?cluster=3082171980265261467&amp;hl=en&amp;oi=scholarr">View on Google Scholar</a>
-</div>
-</div> <div class="publication-item">
-<div class="publication-title">Extended Kalman Filter Algorithm for Accurate State-of-Charge Estimation in Lithium Batteries</div>
-<div class="publication-journal">2024</div>
-<div class="publication-links">
-</div>
+  .year-block h3 {
+    color: #34495e;
+    font-size: 1.4rem;
+    margin: 18px 0 8px;
+    font-weight: 600;
+  }
+
+  .publication-item {
+    margin: 0 0 16px;
+  }
+
+  .publication-title {
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .publication-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .publication-title a:hover {
+    text-decoration: underline;
+  }
+
+  .publication-journal {
+    color: #555;
+    margin-top: 3px;
+  }
+
+  .publication-links {
+    margin-top: 5px;
+  }
+
+  .publication-links a {
+    margin-right: 12px;
+  }
+</style>
 </div></section>
 <!-- Projects Section -->
 <section class="section fade-in" id="projects">
